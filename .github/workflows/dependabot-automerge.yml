@@ -1,0 +1,31 @@
+# Mergar Dependabots patch- och minor-uppdateringar automatiskt när de
+# obligatoriska checkarna är gröna. Majorversioner lämnas åt en människa.
+#
+# Kräver: "Allow auto-merge" på repot och en obligatorisk statuscheck på main
+# (nytt-repo <namn> --krav-check <jobbnamn>), annars mergas PR:en utan tester.
+#
+# Obs: en merge gjord av GITHUB_TOKEN startar inga nya workflows, så
+# uppdateringen deployas först med nästa vanliga push till main.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

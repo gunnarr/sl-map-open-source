@@ -8,6 +8,6 @@
     "test:browser": "node map-behaviour-test.mjs"
   },
   "devDependencies": {
-    "puppeteer": "^25.13.0"
+    "puppeteer": "^26.0.0"
   }
 }
